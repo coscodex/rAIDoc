@@ -9,3 +9,4 @@ chroma_db/
 *.pth
 .ipynb_checkpoints/
 .DS_Store
+data/
