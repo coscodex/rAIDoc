@@ -1,6 +1,6 @@
 # Copilot Instructions — rAIdoc
 
-**Instructions version:** v1.2 (matches `docs/PROJECT_BLUEPRINT.md` v1.2, 24 Nov 2026)
+**Instructions version:** v1.3 (matches `docs/PROJECT_BLUEPRINT.md` v1.3, 1 Dec 2026)
 
 rAIdoc is an AI-powered two-wheeler inspection and diagnostic assistant. It has two features:
 
@@ -13,7 +13,7 @@ Full design: `docs/PROJECT_BLUEPRINT.md`. Read it before making architectural ch
 
 ## Scope (do not expand without being asked)
 
-- Components (image inspection): **motorcycle chain** (rust, wear) and **tyre** (cracks, tread wear). A third component is added only after both have an evaluated baseline.
+- Image inspection: **tyre defects** and **rust/corrosion on metal parts** (chain, exhaust, rims, etc.) with severity levels. Chain wear and brake wear are NOT judged from photos; they are covered by the knowledge base and `/ask`. A further component is added only after both have an evaluated baseline.
 - Bike models (`/ask`): **Hero Splendor, Bajaj Pulsar, Royal Enfield Classic 350, Royal Enfield Classic 650** (Classic 650 is added last). Exact variants and model years are pinned in `docs/DECISIONS.md`; never mix data from different variants.
 - Scooters are out of scope.
 - No agents, no LangGraph, no user accounts, no payments, no marketplace.
@@ -40,6 +40,7 @@ backend/tests/
 frontend/
 docs/                     # PROJECT_BLUEPRINT.md, CHANGELOG.md, DECISIONS.md
 notebooks/                # vision experiments only
+data/                     # vision datasets (git-ignored); licences in docs/DATASETS.md
 ```
 
 Follow this layout. Inspect the existing repo first and preserve working code; do not restructure or rewrite files unless asked.
@@ -57,10 +58,12 @@ Follow this layout. Inspect the existing repo first and preserve working code; d
 
 ## Vision conventions
 
-- Model output is a single combined label (e.g. `chain_rust`, `chain_wear`, `tyre_crack`, `tyre_wear`, plus `unknown`/`unsupported`) with a confidence score. Add severity and defect location (box or heatmap) only if the dataset supports it.
+- Model output is a single combined label (e.g. tyre defect classes pinned in `docs/DATASETS.md`, and `rust_none`, `rust_light`, `rust_severe`, plus `unknown`/`unsupported`) with a confidence score. Add severity and defect location (box or heatmap) only if the dataset supports it.
 - Run an image quality check (blur, brightness, framing) before inference; ask for a retake if the image is poor.
 - Apply a configurable confidence threshold (`CONFIDENCE_THRESHOLD`, default 0.6). Below it, or for out-of-scope images, return a low-confidence result asking for a clearer image instead of a diagnosis.
 - Training and evaluation scripts live in `notebooks/` or `backend/app/vision/training/`; report precision, recall, F1 and a confusion matrix on a held-out test set.
+- Keep a separate, self-collected test set of real bike-part photos in `data/own_test/` that is never used for training. Report metrics on it separately from the public test split.
+- Never commit datasets or model weights. Record each dataset's name, link, licence, counts and classes in `docs/DATASETS.md`.
 
 ## RAG conventions
 

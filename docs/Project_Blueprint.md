@@ -1,7 +1,7 @@
 # rAIdoc — Technical Blueprint & Development Roadmap
 
-**Version:** 1.2
-**Last Updated:** 24 November 2026
+**Version:** 1.3
+**Last Updated:** 1 December 2026
 **Project Type:** AI-powered two-wheeler inspection and diagnostic assistant
 **Status:** Skeleton done (`/health` works) → vision dataset search
 
@@ -35,8 +35,10 @@ It has two ways in:
 
 | Component | Initial defects |
 |---|---|
-| Motorcycle chain | Rust/corrosion, visible wear |
-| Vehicle tyre | Cracks, tread wear |
+| Tyre | Cracks and related damage (final classes pinned after dataset review) |
+| Rust on metal parts (chain, exhaust, rims, etc.) | No rust, light rust, severe rust |
+
+Chain wear (elongation) and brake wear cannot be judged reliably from a photo, so they are handled in the knowledge base and `/ask` using the measurement procedures in the manuals.
 
 A third component (candidates: sprocket wear, brake pad/disc wear, battery terminal corrosion) is added **only after** both components above have a working, evaluated baseline, and only if a usable dataset exists.
 
@@ -252,7 +254,7 @@ Simple and functional.
 ## 9. Roadmap (no fixed deadline; one small task at a time)
 
 1. **Repo setup — done.** Blueprint, Copilot instructions, `.gitignore`, backend skeleton, `/health`.
-2. **Vision dataset search.** Chain (rust, wear), tyre (cracks, tread wear), and candidates for a third component. Prefer datasets with bounding boxes, masks or severity labels. Record licence, class counts, quality and verdict in `docs/DECISIONS.md`.
+2. **Gather vision data.** Tyre datasets and generic rust/corrosion datasets (training), plus a self-collected test set of 50-100 real bike-part photos, including chains (testing). Prefer datasets with bounding boxes, masks or severity labels. Record licence, class counts, quality and verdict in `docs/DATASETS.md`; data lives in `data/` and is git-ignored.
 3. **Vision baseline notebook.** Transfer learning on a small backbone; report precision, recall, F1 and a confusion matrix on a held-out test set.
 4. **Schemas.** `schemas/diagnostic.py` and `schemas/ask.py` with tests.
 5. **Knowledge base.** Collect owner's manuals and service schedules for the chosen bikes (Classic 650 last); write the structured issue entries.
@@ -296,7 +298,7 @@ A working pipeline does not mean the vision model is accurate; accuracy is evalu
 
 | Risk | Mitigation |
 |---|---|
-| No suitable chain dataset | Use a generic rust dataset, collect own images, or start tyre-first |
+| No chain-specific dataset; generic rust data (often industrial) may transfer poorly to bike parts | Train on generic rust data, evaluate on a self-collected bike-part test set, report the accuracy drop honestly; collect more own images if needed |
 | Small local LLM follows instructions poorly | Short explicit prompts, JSON schema validation, one retry, hosted fallback |
 | Thin or unreliable model-specific data (especially the newer Classic 650) | Few models; official sources first; tag evidence type; say so when issue history is limited |
 | Poor retrieval quality | Tune chunking and metadata filters; evaluate on test questions |
@@ -327,3 +329,4 @@ A working pipeline does not mean the vision model is accurate; accuracy is evalu
 | 1.0 | 23 Nov 2026 | Initial architecture and 48-hour roadmap |
 | 1.1 | 24 Nov 2026 | Removed fixed deadline; vision-first order; added `/ask` feature and model-specific facts; Ollama via OpenAI-compatible client; PostgreSQL deferred; added differentiation, evaluation plan and quality gating |
 | 1.2 | 24 Nov 2026 | Bike models set to Splendor, Pulsar, Classic 350 and Classic 650 (Classic 650 added after the first three); variants to be pinned |
+| 1.3 | 1 Dec 2026 | Vision scope changed to tyre plus rust on metal parts (chain wear moved to knowledge base and `/ask`); data-gathering step with a self-collected test set; datasets tracked in `docs/DATASETS.md`; README added |
