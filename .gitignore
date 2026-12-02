@@ -10,3 +10,6 @@ chroma_db/
 .ipynb_checkpoints/
 .DS_Store
 data/
+*.rar
+*.zip
+*.7z
